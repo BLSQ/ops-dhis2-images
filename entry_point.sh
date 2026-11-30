@@ -27,10 +27,13 @@ bluesquare.org
 ---------------------------------
 "
 
-if [ -z "$DHIS_GOOGLE_AUTH" ]; then
-     echo "DHIS_GOOGLE_AUTH var is blank or unset not creating google auth.json";
+if [[ -z "$DHIS_GOOGLE_AUTH" ]]; then
+    echo "DHIS_GOOGLE_AUTH var is blank or unset; not creating google auth.json"
+elif [[ "$DHIS_GOOGLE_AUTH" == '{"'* ]]; then
+    VALUE=$(echo "$DHIS_GOOGLE_AUTH" | sed -E 's/.*": *"([^"]+)".*/\1/')
+    echo "$VALUE" | base64 --decode > dhis-google-auth.json
 else
-     echo $DHIS_GOOGLE_AUTH | base64 --decode > dhis-google-auth.json;
+    echo "$DHIS_GOOGLE_AUTH" | base64 --decode > dhis-google-auth.json
 fi
 
 if [ ! -z "$KUBERNETES_SERVICE_HOST" ]; then
